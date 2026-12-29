@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fcfaf6" />
+    <title>DiLMAC — Controllable Any-to-Any Accent Conversion via Discrete Diffusion</title>
+    <meta
+      name="description"
+      content="Listen to DiLMAC change English accents while keeping the speaker’s voice. Explore 42 accent directions, cross-corpus prompts, accent strength and normalization."
+    />
+    <link rel="canonical" href="https://P1ping.github.io/dilmac-demo/" />
+    <meta property="og:url" content="https://P1ping.github.io/dilmac-demo/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="DiLMAC · Controllable Any-to-Any Accent Conversion via Discrete Diffusion" />
+    <meta property="og:description" content="Explore 42 accent directions and listen to how pronunciation changes with accent strength and duration." />
+    <meta property="og:image" content="https://P1ping.github.io/dilmac-demo/assets/social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/style.css" />
+    <script defer src="assets/examples.js"></script>
+    <script defer src="assets/player.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#listen">Skip to audio</a>
+    <header class="wrap mast">
+      <a class="brand" href="./"><img width="38" height="34" src="assets/mark.svg" alt="" />DiLMAC</a>
+      <nav aria-label="Information">
+        <button data-info="guide"><i data-symbol="headphones"></i>Listening guide</button>
+      </nav>
+    </header>
+    <main>
+      <div class="cover wrap">
+        <h1>Controllable Any-to-Any<br /><em>Accent Conversion</em><br />via Discrete Diffusion</h1>
+        <img class="art" src="assets/contours.webp" alt="" width="1700" height="640" />
+      </div>
+      <section id="listen" aria-label="Audio examples">
+        <nav id="tabs" class="wrap" aria-label="Listening collections"></nav>
+        <div class="wrap">
+          <div class="intro">
+            <span id="description"></span
+            ><button class="share" id="share"><i data-symbol="link"></i>Copy example link</button>
+          </div>
+          <div class="workbench">
+            <aside aria-label="Browse samples">
+              <div class="filters" id="filters"></div>
+              <div class="list-head"><span id="total"></span><button id="reset">Reset filters</button></div>
+              <div id="list" aria-label="Examples"></div>
+              <label class="mobile" for="jump">Example<select id="jump"></select></label>
+            </aside>
+            <section id="stage" aria-label="Current recording">
+              <div class="headline">
+                <h2 id="direction" aria-live="polite"></h2>
+                <div class="nav">
+                  <button id="prev" aria-label="Previous example"><i data-symbol="left"></i></button
+                  ><span id="position"></span
+                  ><button id="next" aria-label="Next example"><i data-symbol="right"></i></button>
+                </div>
+              </div>
+              <p id="sentence"></p>
+              <div id="transport"></div>
+              <div id="tracks"></div>
+              <div id="context"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <noscript>Enable JavaScript to select an example and play the recordings.</noscript>
+    </main>
+    <footer class="wrap">
+      <div><strong>DiLMAC</strong> <span>Audio examples</span></div>
+    </footer>
+    <dialog id="info" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button id="close" autofocus aria-label="Close"><i data-symbol="close"></i></button>
+      </div>
+      <div id="copy"></div>
+    </dialog>
+    <template id="guide">
+      <h3>What to listen for</h3>
+      <p>
+        The <b>source</b> provides the words and the voice. The <b>accent prompt</b> is a different speaker
+        reading a different sentence. Listen for the prompt’s vowels, consonants and rhythm in the source
+        speaker’s voice.
+      </p>
+      <p>
+        <b>Play comparison</b> plays the source, the prompt and the two DiLMAC outputs in order. Select any
+        waveform to start at a particular word. <b>Compare systems</b> plays the two DiLMAC versions
+        followed by Vevo-Style and Vevo2.
+      </p>
+      <h3>Two choices of duration</h3>
+      <p>
+        <b>Predicted</b> allows DiLMAC to change the length of the utterance to accommodate the target
+        rhythm. <b>Source</b> keeps the original token sequence length. Occasionally the two lengths
+        coincide.
+      </p>
+      <h3>Strength and normalization</h3>
+      <p>
+        In <b>Accent strength</b>, compare the halfway setting with resynthesis and full conversion. The
+        question is whether you hear an intermediate accent while the voice stays recognizable. In
+        <b>Normalization</b>, listen for a shift toward American English, or for preservation when the input
+        is already American.
+      </p>
+    </template>
+    <div id="status" role="status" aria-live="polite"></div>
+  </body>
+</html>
