@@ -1083,3 +1083,24 @@ dialog::backdrop {
     display: none;
   }
 }
+
+/* The two half-strength clips share the same endpoints. */
+.paired #transport .series:last-child:not(:hover) {
+  color: #63328d;
+  background: white;
+  border: 1px solid #d6c6e3;
+}
+.paired #clip-full {
+  background: white;
+  --line: #9c94a5;
+  --tone: #514068;
+}
+.paired #clip-full strong { color: #3d3248; }
+.paired #clip-early, .paired #clip-logit { border-left: 3px solid #a27abf; }
+.paired #clip-early { border-radius: 10px 10px 0 0; }
+.paired #clip-logit { border-radius: 0 0 10px 10px; }
+@media (max-width: 480px) {
+  .paired #transport { gap: 6px; }
+  .paired #transport .series { font-size: 11px; padding: 8px 6px; flex: 1 1 45%; }
+  .paired #transport .series:last-child { flex-basis: 100%; }
+}

@@ -52,7 +52,7 @@
     ],
     S: [
       "Accent strength",
-      "Compare resynthesis, strength 0.5 and full conversion at the same source duration.",
+      "Compare two methods at strength 0.5 across all 42 directions. Each example keeps the source duration.",
     ],
     N: [
       "Normalization",
@@ -100,7 +100,6 @@
     visible = [],
     from = "",
     to = "",
-    mode = "",
     toastTimer;
   function announce(text) {
     clearTimeout(toastTimer);
@@ -271,21 +270,22 @@
       if (tab === "A")
         context =
           "The natural target is the prompt speaker reading the source sentence. It is included only for comparison.";
-      if (r.id === "A01")
-        context += ' <button data-open="S01">Hear this sentence at half strength →</button>';
+      if (tab === "A") {
+        const linked = allFor("S").find((x) => x.clips.full[0] === r.clips.full[0]);
+        if (linked) context += ` <button data-open="${linked.id}">Hear this sentence at half strength →</button>`;
+      }
       if (tab === "B")
         context = "The source speaker provides the voice. The " + target + " prompt provides the accent.";
     } else if (tab === "S") {
       controls =
-        r.method === "both"
-          ? series("Early unmasking", ["resynth", "early", "full"]) +
-            series("Logit interpolation", ["resynth", "logit", "full"], true)
-          : series("Play progression", Object.keys(r.clips));
-      controls += "<small>0 → 0.5 → 1</small>";
-      clips = Object.keys(r.clips).map(player).join("");
+        series("Early unmasking", ["resynth", "early", "full"]) +
+        series("Logit interpolation", ["resynth", "logit", "full"], true) +
+        series("Compare at 0.5", ["early", "logit"], true);
+      clips = ["resynth", "early", "logit", "full"].map(player).join("");
       context =
-        "Early unmasking retains selected source tokens. Logit interpolation blends the source and target predictions before a token is chosen.";
-      if (r.id === "S01") context += ' <button data-open="A01">Hear the source and prompt →</button>';
+        "Each method plays 0 → 0.5 → 1. Compare at 0.5 plays early unmasking first, then logit interpolation.";
+      const linked = allFor("A").find((x) => x.clips.full[0] === r.clips.full[0]);
+      if (linked) context += ` <button data-open="${linked.id}">Hear the source and prompt →</button>`;
     } else {
       controls =
         series("Play comparison", ["source", "norm_pred", "norm_src"]) +
@@ -318,7 +318,7 @@
   }
   function renderList() {
     $("total").textContent = `${visible.length} ${visible.length === 1 ? "example" : "examples"}`;
-    $("reset").disabled = !(from || to || mode);
+    $("reset").disabled = !(from || to);
     $("list").innerHTML = visible
       .map(
         (r, i) =>
@@ -354,21 +354,23 @@
     const pool = allFor(tab),
       match = (r) =>
         (!from || r.fromAccent === from) &&
-        (!to || r.toAccent === to) &&
-        (!mode || r.method === "both" || r.method === mode);
+        (!to || r.toAccent === to);
     if (!pool.some(match)) {
       if (changed === "from") to = "";
       else from = "";
     }
     visible = pool.filter(match);
+    if (tab === "S") {
+      for (const option of $("to").options) option.disabled = !!from && option.value === from;
+    }
     $("list").scrollTop = 0;
-    for (const [name, value] of Object.entries({ from, to, mode })) if ($(name)) $(name).value = value;
+    for (const [name, value] of Object.entries({ from, to })) if ($(name)) $(name).value = value;
     renderList();
     choose(id, write);
   }
   function panel(t, id = "", write = true) {
     tab = t;
-    from = to = mode = "";
+    from = to = "";
     const pool = allFor(t);
     $("description").textContent = sections[t][1];
     for (const b of $("tabs").children) {
@@ -381,14 +383,13 @@
       );
       return `<label><span>${title}</span><select id="${key}"><option value="">All accents</option>${values.map((k) => `<option value="${k}">${accents[k]}</option>`).join("")}</select></label>`;
     }
+    $("stage").classList.toggle("paired", t === "S");
     $("filters").innerHTML =
-      t === "S"
-        ? '<label><span>Method</span><select id="mode"><option value="">All methods</option><option value="early">Early unmasking</option><option value="logit">Logit interpolation</option></select></label>'
-        : picker("from", "Source", "fromAccent") +
-          (t === "A"
-            ? `<button id="swap" aria-label="Swap source and target accents" title="Swap accents">${icon("A")}</button>`
-            : "") +
-          (t === "N" ? "" : picker("to", "Target", "toAccent"));
+      picker("from", "Source", "fromAccent") +
+      (t === "A" || t === "S"
+        ? `<button id="swap" aria-label="Swap source and target accents" title="Swap accents">${icon("A")}</button>`
+        : "") +
+      (t === "N" ? "" : picker("to", "Target", "toAccent"));
     if ($("swap"))
       $("swap").onclick = () => {
         if (!from && !to) {
@@ -401,7 +402,6 @@
       const k = e.target.id;
       from = $("from")?.value || "";
       to = $("to")?.value || "";
-      mode = $("mode")?.value || "";
       filter(k);
     };
     filter("", id, write);
@@ -417,7 +417,7 @@
     if (b) panel(b.dataset.section);
   };
   $("reset").onclick = () => {
-    from = to = mode = "";
+    from = to = "";
     filter();
   };
   $("jump").onchange = (e) => choose(e.target.value);
